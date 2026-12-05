@@ -103,7 +103,9 @@ public class UIStage extends BaseStage {
 
     public void showRatingDialog() {
         hideAllDialogs();
-        GameApplication.get().networkWebSocketClient.sendSaveUserPacket();
+        if (GameApplication.get().networkWebSocketClient != null) {
+            GameApplication.get().networkWebSocketClient.sendSaveUserPacket();
+        }
         GameApplication.get().platform.leaderboard().loadDefaultLeaderboard();
         ratingDialog = new RatingDialog();
         addActor(ratingDialog);

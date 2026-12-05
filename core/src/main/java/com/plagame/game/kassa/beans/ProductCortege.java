@@ -48,14 +48,15 @@ public class ProductCortege extends Group {
         float startY = height * 0.3f;
         float heightDelta = height * 0.1f;
         float maxH = height * 1.1f;
+        float maxW = GameApplication.get().screenWidth * 0.40f;
+        float minSize = Math.min(GameApplication.get().minScreenSize * 0.23f, height * 0.65f);
         float prevX = startX;
         for(int i = 0; i < productList.size(); i++) {
             ProductInfo productInfo = productList.get(i);
             Image img = new Image(productInfo.getTextureRegion());
-            if(img.getHeight() > maxH) { // если товар больше чем лента по высоте, то высотут товара нужно уменьшить
-                float w = img.getWidth() * maxH / img.getHeight();
-                img.setSize(w, maxH);
-            }
+            float scale = Math.max(1f, minSize / Math.max(img.getWidth(), img.getHeight()));
+            scale = Math.min(scale, Math.min(maxW / img.getWidth(), maxH / img.getHeight()));
+            img.setSize(img.getWidth() * scale, img.getHeight() * scale);
             float x = prevX + img.getWidth() * 0.1f;
             float mult = GameConfig.random.nextFloat();
             float y = startY + (GameConfig.random.nextBoolean() ? -heightDelta : heightDelta) * mult;

@@ -1,6 +1,9 @@
 package com.plagame.game.integration.platform.service.api;
 
+import com.plagame.game.kassa.GameApplication;
 import com.plagame.game.kassa.beans.User;
+import com.plagame.game.kassa.utils.FileUtil;
+import com.plagame.game.kassa.utils.FileUtilHtml;
 import com.plagame.game.integration.platform.service.api.model.PlatformCallback;
 
 /**
@@ -10,6 +13,10 @@ import com.plagame.game.integration.platform.service.api.model.PlatformCallback;
 public interface CloudSaveService {
 
     void init();
+    default User loadInitialUser() {
+        return GameApplication.get().isWebGL() ? FileUtilHtml.loadUserLocalAsBytes() : FileUtil.loadUserLocal();
+    }
+
     void loadUser(PlatformCallback<User> callback);
     void saveUser(User user);
     void doLogin(PlatformCallback<String> callback);

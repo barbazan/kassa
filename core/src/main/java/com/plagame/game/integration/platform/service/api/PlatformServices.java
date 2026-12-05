@@ -20,5 +20,9 @@ public interface PlatformServices {
     boolean isLeaderboardAvailable();
     boolean isAdsAvailable();
     void alert(String msg);
+    default boolean isPaused() { return false; }
+    default boolean isMusicMuted() { return false; }
+    default boolean isSoundMuted() { return false; }
+    default void gameplayActive(boolean active) {}
 
 }

@@ -25,7 +25,7 @@ public class GameScreen extends BaseScreen {
     public GameScreen() {
         super();
         init();
-        addNetIndicator();
+        if (GameApplication.get().networkWebSocketClient != null) addNetIndicator();
     }
 
     private void init() {
@@ -77,7 +77,8 @@ public class GameScreen extends BaseScreen {
     }
 
     private void checkConnect() {
-        if(GameApplication.get().networkWebSocketClient.isDisconnected()) {
+        if(GameApplication.get().networkWebSocketClient != null
+            && GameApplication.get().networkWebSocketClient.isDisconnected()) {
             GameApplication.get().networkWebSocketClient.tryReconnect();
         }
     }

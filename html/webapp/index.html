@@ -3,7 +3,7 @@
 <head>
     <title>kassa-game</title>
     <meta http-equiv="content-type" content="text/html; charset=UTF-8">
-    <meta id="gameViewport" name="viewport" content="width=device-width initial-scale=1">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <link href="styles.css" rel="stylesheet" type="text/css">
     <script src="soundmanager2-setup.js"></script>
     <script src="soundmanager2-jsmin.js"></script>
@@ -11,13 +11,14 @@
     <script src="ok-billing.js"></script>
     <!-- Yandex Games SDK -->
     <script>
-        // Keep synchronous Yandex SDK loading for its platform, skip it inside VK.
-        if (!/(?:^|[?&])(?:vk_app_id|api_server)=/.test(window.location.search)) {
+        // Keep synchronous Yandex SDK loading for its platform.
+        if (!window.KASSA_GAMEPUSH_CONFIG && !/(?:^|[?&])(?:vk_app_id|api_server)=/.test(window.location.search)) {
             document.write('<script src="/sdk.js"><\/script>');
         }
     </script>
     <script>
-        if (typeof YaGames !== "undefined" && !/(?:^|[?&])(?:vk_app_id|api_server)=/.test(window.location.search)) {
+        if (!window.KASSA_GAMEPUSH_CONFIG && typeof YaGames !== "undefined" &&
+            !/(?:^|[?&])(?:vk_app_id|api_server)=/.test(window.location.search)) {
         YaGames.init()
         .then(ysdk => {
             window.ysdk = ysdk; // сохранить глобально
@@ -125,9 +126,6 @@
 <script>
     <!-- Предотвращение контекстного меню правой кнопки мыши -->
     document.getElementById('embed-html').addEventListener('contextmenu', handleMouseDown, false);
-
-    document.getElementById('gameViewport').setAttribute('content',
-       'width=device-width initial-scale=' + 1/window.devicePixelRatio);
 
     function handleMouseDown(evt) {
       evt.preventDefault();

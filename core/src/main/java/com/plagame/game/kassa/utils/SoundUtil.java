@@ -13,6 +13,7 @@ import static com.plagame.game.kassa.Resources.SOUND_TERMINAL_OK_CLICK_FILENAME;
 import static com.plagame.game.kassa.Resources.SOUND_WRONG_CLICK_FILENAME;
 
 import com.badlogic.gdx.audio.Sound;
+import com.plagame.game.kassa.GameApplication;
 import com.plagame.game.kassa.beans.User;
 
 /**
@@ -77,7 +78,7 @@ public class SoundUtil {
     }
 
     public static Long playSound(String filename, float volume) {
-        if(User.get().soundOn) {
+        if(User.get().soundOn && !GameApplication.get().platform.isSoundMuted()) {
             Sound sound = AssetUtil.getSound(filename);
             if(sound != null) {
                 return sound.play(volume);

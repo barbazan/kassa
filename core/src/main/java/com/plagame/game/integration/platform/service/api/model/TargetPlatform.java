@@ -8,7 +8,13 @@ public enum TargetPlatform {
     HTML_YANDEX,
     HTML_VK,
     HTML_OK,
+    HTML_GAMEPUSH,
+    HTML_PIKABU,
     ;
+
+    public boolean usesHostedBilling() {
+        return this == HTML_GAMEPUSH || this == HTML_PIKABU;
+    }
 
     public static TargetPlatform from(String value) {
         if (value == null) {
@@ -30,6 +36,8 @@ public enum TargetPlatform {
             case HTML_YANDEX: return "Y";
             case HTML_VK: return "VK";
             case HTML_OK: return "OK";
+            case HTML_GAMEPUSH: return "GP";
+            case HTML_PIKABU: return "PK";
         }
         return "_";
     }

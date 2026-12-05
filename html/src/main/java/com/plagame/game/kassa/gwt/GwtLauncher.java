@@ -33,7 +33,11 @@ public class GwtLauncher extends GwtApplication {
         @Override
         public ApplicationListener createApplicationListener() {
             GwtWebSockets.initiate();
-            if (OKSDK.isOKEnvironment()) {
+            if (HostedStorePlatformServices.isPikabu()) {
+                GameConfig.TARGET_PLATFORM = TargetPlatform.HTML_PIKABU;
+            } else if (HostedStorePlatformServices.isGamePush()) {
+                GameConfig.TARGET_PLATFORM = TargetPlatform.HTML_GAMEPUSH;
+            } else if (OKSDK.isOKEnvironment()) {
                 GameConfig.TARGET_PLATFORM = TargetPlatform.HTML_OK;
             } else if (VKSDK.isVKEnvironment()) {
                 GameConfig.TARGET_PLATFORM = TargetPlatform.HTML_VK;
@@ -44,6 +48,9 @@ public class GwtLauncher extends GwtApplication {
 
         private PlatformServices createPlatformServices(TargetPlatform targetPlatform) {
             switch (targetPlatform) {
+                case HTML_GAMEPUSH:
+                case HTML_PIKABU:
+                    return new HostedStorePlatformServices(targetPlatform);
                 case HTML_YANDEX:
                     return new YandexPlatformServices();
                 case HTML_OK:

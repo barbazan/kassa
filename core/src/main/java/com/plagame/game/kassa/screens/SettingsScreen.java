@@ -218,7 +218,7 @@ public class SettingsScreen extends BaseScreen {
                 SoundUtil.playClickSound();
                 User.get().musicOn = !User.get().musicOn;
                 User.get().saveUser();
-                if(User.get().musicOn) {
+                if(User.get().musicOn && !GameApplication.get().platform.isMusicMuted()) {
                     GameApplication.get().bgMusic.play();
                 } else {
                     GameApplication.get().bgMusic.pause();

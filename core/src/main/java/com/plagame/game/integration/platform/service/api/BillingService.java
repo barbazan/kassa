@@ -43,6 +43,8 @@ public interface BillingService {
      */
     void buyFullVersion();
 
+    default String getFullVersionPrice() { return ""; }
+
     /**
      * Проверить незавершенные покупки
      * (Google/RuStore/Yandex делают это по-разному).

@@ -9,8 +9,6 @@ import com.plagame.game.kassa.GameApplication;
 import com.plagame.game.kassa.GameConfig;
 import com.plagame.game.kassa.enums.AchievementInfo;
 import com.plagame.game.kassa.serialize.JsonUserSerializer;
-import com.plagame.game.kassa.utils.FileUtil;
-import com.plagame.game.kassa.utils.FileUtilHtml;
 import com.plagame.game.kassa.utils.NumberFormat;
 import com.plagame.game.net.kassa.KassaUserData;
 
@@ -57,7 +55,7 @@ public class User implements Json.Serializable {
         if (instance == null) {
             synchronized (User.class) {
                 if (instance == null) {
-                    instance = loadUserLocal();
+                    instance = GameApplication.get().platform.cloud().loadInitialUser();
                     System.out.println("---------------loadUserLocal-----------instance = " + instance);
                     if (instance == null) {
                         instance = new User();
@@ -131,14 +129,6 @@ public class User implements Json.Serializable {
     private void trySaveWithCooldown() {
         if(System.currentTimeMillis() > lastSaveTime + SAVE_INTERVAL) {
             saveUser();
-        }
-    }
-
-    private static User loadUserLocal() {
-        if(GameApplication.get().isWebGL()) {
-            return FileUtilHtml.loadUserLocalAsBytes();
-        } else {
-            return FileUtil.loadUserLocal();
         }
     }
 

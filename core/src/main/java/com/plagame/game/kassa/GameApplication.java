@@ -64,6 +64,9 @@ public class GameApplication extends Game {
     public static BitmapFont FONT_BIG_TOYZ, FONT_VERY_BIG_TOYZ;
     public int exceptionCount;
     public Music bgMusic;
+    private boolean platformPaused;
+    private boolean platformMusicMuted;
+    private InputProcessor activeInputProcessor;
 
     public GameApplication(PlatformServices platformServices) {
         this.platform = platformServices;
@@ -85,7 +88,7 @@ public class GameApplication extends Game {
         setScreen(loadingScreen);
 //        printTextureMaxSize();
         initFonts();
-        initWebSocketClient();
+        if (!platform.getPlatform().usesHostedBilling()) initWebSocketClient();
     }
 
     public void finishLoading() {
@@ -98,7 +101,7 @@ public class GameApplication extends Game {
             bgMusic = assetManager.get(MUSIC_BG_FILENAME, Music.class);
             bgMusic.setVolume(DEFAULT_MUSIC_VOLUME);
             bgMusic.setLooping(true);
-            if(User.get().musicOn && GameApplication.get().bgMusic != null) {
+            if(User.get().musicOn && !platform.isMusicMuted() && !platform.isPaused()) {
                 GameApplication.get().bgMusic.play();
             }
         }
@@ -109,6 +112,21 @@ public class GameApplication extends Game {
     @Override
     public void render () {
         try {
+            if (resourcesAssigned) {
+                boolean paused = platform.isPaused();
+                boolean muted = paused || platform.isMusicMuted();
+                if (platformPaused != paused) {
+                    platformPaused = paused;
+                    Gdx.input.setInputProcessor(paused ? null : activeInputProcessor);
+                }
+                if (platformMusicMuted != muted) {
+                    platformMusicMuted = muted;
+                    if (muted) bgMusic.pause();
+                    else if (User.get().musicOn) bgMusic.play();
+                }
+                platform.gameplayActive(!paused && getScreen() == gameScreen);
+                if (paused) return;
+            }
             if (networkWebSocketClient != null && networkWebSocketClient.isDisconnected()) {
                 networkWebSocketClient.tryReconnect();
             }
@@ -271,7 +289,8 @@ public class GameApplication extends Game {
     }
 
     public void setInputProcessor(InputProcessor inputProcessor) {
-        Gdx.input.setInputProcessor(inputProcessor);
+        activeInputProcessor = inputProcessor;
+        Gdx.input.setInputProcessor(platformPaused ? null : inputProcessor);
     }
 
     public GameScreen getGameScreen() {
@@ -289,7 +308,7 @@ public class GameApplication extends Game {
     @Override
     public void resume() {
         super.resume();
-        if(User.get().musicOn && GameApplication.get().bgMusic != null) {
+        if(User.get().musicOn && bgMusic != null && !platform.isMusicMuted() && !platform.isPaused()) {
             GameApplication.get().bgMusic.play();
         }
     }

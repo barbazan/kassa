@@ -97,12 +97,16 @@ public class BuyFullVersionScreen extends BaseScreen {
         style.down = buttonGreenDown;     // по умолчанию
         style.disabled = buttonGray;  // при нажатии (опционально)
         Button button = new Button(style);
+        boolean hostedBilling = GameApplication.get().platform.getPlatform().usesHostedBilling();
+        String price = hostedBilling ? GameApplication.get().platform.billing().getFullVersionPrice() : "";
         button.addListener(new ActorGestureListener() {
             @Override
             public void tap(InputEvent event, float x, float y, int count, int button) {
+                if (hostedBilling && price.isEmpty()) return;
                 SoundUtil.playClickSound();
                 if(GameApplication.get().platform.getPlatform() == TargetPlatform.HTML_VK
-                    || GameApplication.get().platform.getPlatform() == TargetPlatform.HTML_OK || User.get().isAuthorized()) {
+                    || GameApplication.get().platform.getPlatform() == TargetPlatform.HTML_OK
+                    || hostedBilling || User.get().isAuthorized()) {
                     purchaseRequested = true;
                     isPurchasesChecked = false;
                     GameApplication.get().platform.billing().buyFullVersion();
@@ -122,14 +126,18 @@ public class BuyFullVersionScreen extends BaseScreen {
             label.setPosition(GameApplication.get().screenWidth / 2 - label.getWidth() / 2, pad);
             stage.addActor(label);
         } else {
-            String priceText = GameConfig.TARGET_PLATFORM == TargetPlatform.HTML_VK
+            String priceText = hostedBilling ? "\n" + (price.isEmpty() ? "Оплата недоступна" : price)
+                : GameConfig.TARGET_PLATFORM == TargetPlatform.HTML_VK
                 ? " \n всего за 50 голосов" : GameConfig.TARGET_PLATFORM == TargetPlatform.HTML_OK
                     ? " \n Оплатить в ОК" : " \n всего за 399 руб";
             Label label = new Label("Купить полную версию" + priceText,
                 new Label.LabelStyle(FONT_BIG_TOYZ, Color.DARK_GRAY));
             label.setAlignment(Align.center);
+            float labelWidth = Math.min(label.getPrefWidth(), GameApplication.get().screenWidth * 0.85f);
+            if (hostedBilling) label.setFontScale(labelWidth / label.getPrefWidth());
             button.add(label).align(Align.center).pad(pad * 1.1f).fill();
-            button.setSize(label.getWidth() * 1.11f, label.getHeight() * 1.9f);
+            button.setSize((hostedBilling ? labelWidth : label.getWidth()) * 1.11f, label.getHeight() * 1.9f);
+            button.setDisabled(hostedBilling && price.isEmpty());
             button.setPosition(GameApplication.get().screenWidth / 2 - button.getWidth() / 2, pad * 2);
             stage.addActor(button);
         }
